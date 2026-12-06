@@ -9,6 +9,11 @@ VALUES
     ('Finance'),
     ('Engineering'),
     ('Marketing'),
-    ('Sales');
+    ('Sales'),
+    ('Customer Support'),
+    ('Research and Development'),
+    ('IT'),
+    ('Legal'),
+    ('Operations');
 
 SELECT * FROM departments;
