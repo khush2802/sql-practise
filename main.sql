@@ -71,3 +71,11 @@ SELECT first_name, last_name FROM employees WHERE last_login IS NULL;
 
 SELECT e.first_name AS employee, m.first_name AS manager FROM employees e
 LEFT JOIN employees m ON e.manager_id=m.employee_id;
+
+
+
+
+SELECT first_name FROM employees WHERE manager_id IS NULL;
+
+
+SELECT e.first_name, e.salary, m.first_name AS manager, m.salary AS manager_salary FROM employees e JOIN employees m ON e.manager_id=m.employee_id WHERE e.salary > m.salary;
