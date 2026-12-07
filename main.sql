@@ -328,3 +328,61 @@ JOIN customers c    ON c.customer_id = o.customer_id
 JOIN order_items oi ON oi.order_id   = o.order_id
 GROUP BY o.order_id, c.first_name, c.last_name, o.status
 ORDER BY o.order_id;
+
+SELECT * FROM customers;
+
+UPDATE customers SET country = 'USA',         city = 'Chicago'    WHERE customer_id = 5;
+UPDATE customers SET country = 'England',     city = 'London'     WHERE customer_id = 6;
+UPDATE customers SET country = 'New Zealand', city = 'Auckland'   WHERE customer_id = 7;
+UPDATE customers SET country = 'England',     city = 'Manchester' WHERE customer_id = 8;
+
+SELECT * FROM customers ORDER BY customer_id;
+
+
+
+SELECT DISTINCT country FROM customers;
+
+
+SELECT * FROM products;
+
+
+SELECT * FROM products WHERE stock_quantity > 100 OR price < 2000;
+
+
+INSERT INTO categories(category_name, description)
+VALUES
+('Toys & Games', 'Toys, board games, puzzles, and games for all ages'),
+('Beauty & Personal Care', 'Skincare, makeup, haircare, and grooming products'),
+('Health & Wellness', 'Vitamins, supplements, and fitness wellness products'),
+('Automotive', 'Car accessories, parts, and maintenance products'),
+('Grocery', 'Packaged foods, beverages, and daily essentials'),
+('Office Supplies', 'Stationery, printers, and workspace essentials'),
+('Pet Supplies', 'Food, toys, and accessories for pets'),
+('Garden & Tools', 'Gardening equipment, hand tools, and power tools');
+
+SELECT * FROM categories;
+
+
+SELECT * FROM products WHERE category_id IN (1, 2, 3);
+
+
+
+SELECT * FROM products  WHERE product_name LIKE '%Steel%';
+
+SELECT * FROM products  ;
+
+
+SELECT * FROM customers;
+
+
+SELECT first_name, last_name, COALESCE(phone, 'N/A') FROM customers;
+
+÷
+
+SELECT * FROM products
+ORDER BY product_id
+LIMIT 3
+OFFSET 6;
+
+
+-- off-set = (pg - 1) * 10 BE for calculationand pg num will be send by FE
