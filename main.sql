@@ -79,3 +79,30 @@ SELECT first_name FROM employees WHERE manager_id IS NULL;
 
 
 SELECT e.first_name, e.salary, m.first_name AS manager, m.salary AS manager_salary FROM employees e JOIN employees m ON e.manager_id=m.employee_id WHERE e.salary > m.salary;
+
+
+
+SELECT e.first_name FROM employees e LEFT JOIN employees m ON m.manager_id=e.employee_id where m.employee_id IS NULL;
+
+
+SELECT e.first_name, d.department_name FROM employees e LEFT JOIN departments d ON e.department_id=d.department_id;
+
+
+SELECT e.first_name , d.department_name
+FROM employees e LEFT JOIN departments d ON e.department_id=d.department_id
+WHERE department_name = 'Engineering';
+
+--DDL concept (data definition language) - ALTER TABLE command to add, rename and drop column
+
+ALTER TABLE employees
+ADD COLUMN notes VARCHAR(100) NOT NULL DEFAULT 'No notes available';
+
+
+SELECT * FROM employees;
+
+
+ALTER TABLE employees
+RENAME COLUMN notes TO remarks;
+
+ALTER TABLE employees
+DROP COLUMN remarks;
