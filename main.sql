@@ -106,3 +106,225 @@ RENAME COLUMN notes TO remarks;
 
 ALTER TABLE employees
 DROP COLUMN remarks;
+
+
+
+
+-- Create categories table
+CREATE TABLE categories (
+    category_id SERIAL PRIMARY KEY,
+    category_name VARCHAR(50) NOT NULL UNIQUE,
+    description TEXT
+);
+
+-- Create products table
+CREATE TABLE products (
+    product_id SERIAL PRIMARY KEY,
+    category_id INT NOT NULL REFERENCES categories(category_id),
+    product_name VARCHAR(100) NOT NULL,
+    price NUMERIC(10, 2) NOT NULL CHECK (price > 0),
+    stock_quantity INT NOT NULL DEFAULT 0 CHECK (stock_quantity >= 0),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at DATE NOT NULL DEFAULT CURRENT_DATE
+);
+
+-- Create customers table
+CREATE TABLE customers (
+    customer_id SERIAL PRIMARY KEY,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    phone VARCHAR(20),
+    city VARCHAR(50),
+    country VARCHAR(50) NOT NULL DEFAULT 'USA',
+    signup_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    loyalty_points INT NOT NULL DEFAULT 0,
+    referred_by INT REFERENCES customers(customer_id)
+);
+
+-- Create orders table
+CREATE TABLE orders (
+    order_id SERIAL PRIMARY KEY,
+    customer_id INT NOT NULL REFERENCES customers(customer_id),
+    employee_id INT REFERENCES employees(employee_id),
+    order_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'processing', 'completed', 'cancelled')),
+    shipping_city VARCHAR(50),
+    notes TEXT
+);
+
+-- Create order_items table
+CREATE TABLE order_items (
+    order_item_id SERIAL PRIMARY KEY,
+    order_id INT NOT NULL REFERENCES orders(order_id) ON DELETE CASCADE,
+    product_id INT NOT NULL REFERENCES products(product_id),
+    quantity INT NOT NULL CHECK (quantity > 0),
+    unit_price NUMERIC(10, 2) NOT NULL CHECK (unit_price > 0)
+);
+
+-- Create payments table
+CREATE TABLE payments (
+    payment_id SERIAL PRIMARY KEY,
+    order_id INT NOT NULL REFERENCES orders(order_id) ON DELETE CASCADE,
+    payment_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    amount NUMERIC(10, 2) NOT NULL CHECK (amount > 0),
+    payment_method VARCHAR(30) NOT NULL CHECK (payment_method IN ('credit card', 'debit card', 'paypal', 'cod', 'upi', 'net banking', 'bank transfer', 'gift card', 'wallet')),
+    status VARCHAR(20) NOT NULL DEFAULT 'success' CHECK (status IN ('success', 'failed', 'refunded'))
+);
+
+SELECT 'employees' AS table_name, COUNT(*) AS row_count FROM employees
+UNION ALL
+SELECT 'categories', COUNT(*) FROM categories
+UNION ALL
+SELECT 'products', COUNT(*) FROM products
+UNION ALL
+SELECT 'customers', COUNT(*) FROM customers
+UNION ALL
+SELECT 'orders', COUNT(*) FROM orders
+UNION ALL
+SELECT 'order_items', COUNT(*) FROM order_items
+UNION ALL
+SELECT 'payments', COUNT(*) FROM payments;
+
+
+
+
+INSERT INTO customers(
+  first_name, last_name, email, phone, city, country)
+
+VALUES(
+  'khush', 'meena', 'khush.meena@example.com', '1234567890', 'New York', 'USA'
+)
+
+
+SELECT * FROM customers
+
+SELECT * FROM categories
+
+
+
+INSERT INTO categories(
+  category_name, description
+)
+VALUES(
+  'Electronics', 'Devices and gadgets including phones, laptops, and accessories'
+),
+(
+  'Clothing', 'Apparel for men, women, and children'
+),
+(
+  'Home & Kitchen', 'Furniture, appliances, and kitchenware'
+),
+(
+  'Books', 'Fiction, non-fiction, educational, and more'
+),
+(
+  'Sports & Outdoors', 'Equipment and gear for various sports and outdoor activities'
+);
+
+
+SELECT * FROM products;
+
+INSERT INTO products (category_id, product_name, price, stock_quantity, is_active)
+VALUES
+    (1, 'Wireless Mouse', 799.00, 150, TRUE),
+    (1, 'Mechanical Keyboard', 3499.00, 80, TRUE),
+    (2, 'Cotton T-Shirt', 499.50, 200, TRUE),
+    (2, 'Denim Jacket', 2499.00, 45, TRUE),
+    (3, 'Stainless Steel Bottle', 599.00, 120, TRUE),
+    (3, 'Non-Stick Frying Pan', 1299.00, 60, TRUE),
+    (4, 'SQL for Beginners', 699.00, 90, TRUE),
+    (5, 'Yoga Mat', 899.00, 110, TRUE);
+
+
+
+UPDATE products
+SET stock_quantity=99
+WHERE product_id=1;
+
+
+UPDATE products
+SET is_active=FALSE;
+
+UPDATE products
+SET price = price+1000;
+
+
+SELECT * FROM orders;
+
+SELECT * FROM order_items WHERE order_id=1;
+
+DELETE FROM orders
+WHERE order_id=1;
+
+
+
+-- ============================================================
+-- Sample data for customers, orders, order_items, payments
+-- (customer_id 1 = khush; new customers get ids 2-8)
+-- ============================================================
+
+--DML data manipulation lang (insert, update, delete)
+
+INSERT INTO customers (first_name, last_name, email, phone, city, country, signup_date, loyalty_points, referred_by)
+VALUES
+    ('Aarav',  'Kapoor', 'aarav.kapoor@example.com', '9000000001', 'Mumbai',    'India', '2026-01-10', 120, NULL),
+    ('Diya',   'Rao',    'diya.rao@example.com',     '9000000002', 'Bengaluru', 'India', '2026-02-14',  80, 2),
+    ('Kabir',  'Shah',   'kabir.shah@example.com',   NULL,         'Ahmedabad', 'India', '2026-03-03',   0, NULL),
+    ('Meera',  'Nair',   'meera.nair@example.com',   '9000000004', 'Kochi',     'India', '2026-04-21', 300, 2),
+    ('Rohit',  'Das',    'rohit.das@example.com',    '9000000005', 'Kolkata',   'India', '2026-06-30',  45, 4),
+    ('Sara',   'Khan',   'sara.khan@example.com',    '9000000006', 'Delhi',     'India', '2026-08-18',  10, NULL),
+    ('Tanvi',  'Joshi',  'tanvi.joshi@example.com',  '9000000007', 'Pune',      'India', '2026-10-02',   0, 5);
+
+INSERT INTO orders (customer_id, employee_id, order_date, status, shipping_city, notes)
+VALUES
+    (1, 6,    '2026-09-05', 'completed',  'New York',  NULL),
+    (2, 6,    '2026-09-12', 'completed',  'Mumbai',    'Gift wrap requested'),
+    (3, 7,    '2026-10-01', 'completed',  'Bengaluru', NULL),
+    (4, 7,    '2026-10-15', 'cancelled',  'Ahmedabad', 'Customer changed mind'),
+    (5, 6,    '2026-10-28', 'completed',  'Kochi',     NULL),
+    (2, 8,    '2026-11-03', 'processing', 'Mumbai',    NULL),
+    (6, NULL, '2026-11-10', 'pending',    'Kolkata',   'Online order, no rep assigned'),
+    (7, 6,    '2026-11-18', 'completed',  'Delhi',     NULL),
+    (8, 7,    '2026-12-01', 'pending',    'Pune',      'Deliver after 6 PM'),
+    (5, 8,    '2026-12-05', 'processing', 'Kochi',     NULL);
+
+-- unit_price = original product price at time of sale
+INSERT INTO order_items (order_id, product_id, quantity, unit_price)
+VALUES
+    (1, 1, 1,  799.00),
+    (1, 7, 2,  699.00),
+    (2, 3, 3,  499.50),
+    (3, 2, 1, 3499.00),
+    (3, 1, 1,  799.00),
+    (4, 4, 1, 2499.00),
+    (5, 5, 2,  599.00),
+    (5, 6, 1, 1299.00),
+    (6, 8, 1,  899.00),
+    (6, 3, 2,  499.50),
+    (7, 2, 1, 3499.00),
+    (8, 4, 1, 2499.00),
+    (8, 7, 1,  699.00),
+    (9, 6, 2, 1299.00),
+    (10, 8, 3,  899.00);
+
+INSERT INTO payments (order_id, payment_date, amount, payment_method, status)
+VALUES
+    (1, '2026-09-05', 2197.00, 'credit card',  'success'),
+    (2, '2026-09-12', 1498.50, 'upi',          'success'),
+    (3, '2026-10-01', 4298.00, 'debit card',   'success'),
+    (4, '2026-10-15', 2499.00, 'paypal',       'refunded'),
+    (5, '2026-10-28', 2497.00, 'net banking',  'success'),
+    (6, '2026-11-03', 1898.00, 'wallet',       'success'),
+    (7, '2026-11-10', 3499.00, 'credit card',  'failed'),
+    (8, '2026-11-18', 3198.00, 'cod',          'success'),
+    (10,'2026-12-05', 2697.00, 'upi',          'success');
+
+-- Practice queries
+SELECT o.order_id, c.first_name, c.last_name, o.status,
+       SUM(oi.quantity * oi.unit_price) AS order_total
+FROM orders o
+JOIN customers c    ON c.customer_id = o.customer_id
+JOIN order_items oi ON oi.order_id   = o.order_id
+GROUP BY o.order_id, c.first_name, c.last_name, o.status
+ORDER BY o.order_id;
