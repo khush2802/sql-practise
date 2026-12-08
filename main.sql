@@ -415,3 +415,115 @@ SELECT * FROM
 customers c LEFT JOIN
 orders o ON
 c.customer_id=o.customer_id WHERE o.status IS NULL;
+
+
+
+SELECT COUNT(*) FROM customers;
+
+
+SELECT COUNT(DISTINCT country) FROM customers;
+-- ============================================================
+-- AGGREGATION FUNCTIONS
+-- ============================================================
+-- Aggregate functions operate on a set of rows and return a single value.
+--
+-- ---------- Standard (ANSI SQL) aggregate functions ----------
+-- COUNT(*)                  : number of rows
+-- COUNT(column)             : number of non-NULL values in a column
+-- COUNT(DISTINCT column)    : number of distinct non-NULL values
+-- SUM(column)               : total of the values
+-- AVG(column)               : average of the values
+-- MIN(column)               : smallest value
+-- MAX(column)               : largest value
+-- EVERY(condition)          : TRUE if all rows satisfy the condition (BOOL_AND in PostgreSQL)
+-- ANY(condition) / SOME()   : TRUE if any row satisfies the condition
+-- STDDEV_POP(column)        : population standard deviation
+-- STDDEV_SAMP(column)       : sample standard deviation
+-- VAR_POP(column)           : population variance
+-- VAR_SAMP(column)          : sample variance
+-- COVAR_POP(y, x)           : population covariance
+-- COVAR_SAMP(y, x)          : sample covariance
+-- CORR(y, x)                : correlation coefficient
+-- REGR_SLOPE(y, x)          : slope of linear regression line
+-- REGR_INTERCEPT(y, x)      : y-intercept of linear regression line
+-- REGR_COUNT(y, x)          : number of non-NULL pairs
+-- REGR_R2(y, x)             : coefficient of determination
+-- REGR_AVGX(y, x)           : average of x
+-- REGR_AVGY(y, x)           : average of y
+-- REGR_SXX(y, x)            : sum of squares of x
+-- REGR_SYY(y, x)            : sum of squares of y
+-- REGR_SXY(y, x)            : sum of products x*y
+-- PERCENTILE_CONT(p) WITHIN GROUP (ORDER BY col) : continuous percentile (interpolated)
+-- PERCENTILE_DISC(p) WITHIN GROUP (ORDER BY col) : discrete percentile (actual value)
+-- LISTAGG(col, sep) WITHIN GROUP (ORDER BY col)  : concatenate values into a string
+-- COLLECT(column)           : collect values into a multiset
+-- ARRAY_AGG(column)         : collect values into an array
+--
+-- ---------- MySQL / MariaDB ----------
+-- GROUP_CONCAT(column SEPARATOR ',') : concatenate values of a group into a string
+-- BIT_AND(column)           : bitwise AND of all values
+-- BIT_OR(column)            : bitwise OR of all values
+-- BIT_XOR(column)           : bitwise XOR of all values
+-- JSON_ARRAYAGG(column)     : aggregate values into a JSON array
+-- JSON_OBJECTAGG(key, val)  : aggregate key/value pairs into a JSON object
+-- STD(column) / STDDEV(column) : standard deviation (population)
+-- VARIANCE(column)          : population variance
+--
+-- ---------- PostgreSQL ----------
+-- STRING_AGG(column, ',')   : concatenate values into a string
+-- ARRAY_AGG(column)         : aggregate values into an array
+-- BOOL_AND(condition)       : TRUE if all values are TRUE
+-- BOOL_OR(condition)        : TRUE if at least one value is TRUE
+-- BIT_AND / BIT_OR / BIT_XOR: bitwise aggregates
+-- JSON_AGG(column) / JSONB_AGG(column)         : aggregate values into a JSON array
+-- JSON_OBJECT_AGG(key, val) / JSONB_OBJECT_AGG : aggregate into a JSON object
+-- XMLAGG(xml_column)        : concatenate XML values
+-- MODE() WITHIN GROUP (ORDER BY col)           : most frequent value
+-- RANK(args) WITHIN GROUP (ORDER BY col)       : hypothetical-set rank
+-- DENSE_RANK(args) WITHIN GROUP (ORDER BY col) : hypothetical-set dense rank
+-- PERCENT_RANK(args) WITHIN GROUP (ORDER BY col) : hypothetical-set percent rank
+-- CUME_DIST(args) WITHIN GROUP (ORDER BY col)  : hypothetical-set cumulative distribution
+-- RANGE_AGG / RANGE_INTERSECT_AGG              : aggregate range values
+--
+-- ---------- SQL Server ----------
+-- STRING_AGG(column, ',')   : concatenate values into a string
+-- COUNT_BIG(column)         : COUNT returning BIGINT
+-- CHECKSUM_AGG(column)      : checksum of the values in a group
+-- GROUPING(column)          : 1 if the column is aggregated in a GROUPING SETS/ROLLUP/CUBE row
+-- GROUPING_ID(columns)      : bitmap of grouping levels
+-- STDEV(column) / STDEVP(column) : sample / population standard deviation
+-- VAR(column) / VARP(column)     : sample / population variance
+-- APPROX_COUNT_DISTINCT(column)  : approximate distinct count
+--
+-- ---------- Oracle ----------
+-- LISTAGG(column, ',') WITHIN GROUP (ORDER BY column) : string concatenation
+-- MEDIAN(column)            : median value
+-- STATS_MODE(column)        : most frequent value
+-- FIRST / LAST (KEEP DENSE_RANK) : value from first/last row by ordering
+-- APPROX_COUNT_DISTINCT(column)  : approximate distinct count
+-- WM_CONCAT(column)         : (undocumented) string concatenation
+-- COLLECT(column)           : collect into a nested table
+-- XMLAGG(column)            : concatenate XML fragments
+-- JSON_ARRAYAGG / JSON_OBJECTAGG : aggregate into JSON
+--
+-- ---------- SQLite ----------
+-- GROUP_CONCAT(column, ',') : concatenate values into a string
+-- TOTAL(column)             : like SUM but returns 0.0 instead of NULL, never overflows
+--
+-- ---------- Other (BigQuery / Snowflake / etc.) ----------
+-- ANY_VALUE(column)         : returns an arbitrary value from the group
+-- COUNTIF(condition)        : count rows where condition is TRUE (BigQuery)
+-- COUNT_IF(condition)       : count rows where condition is TRUE (Snowflake)
+-- LOGICAL_AND / LOGICAL_OR  : boolean aggregates (BigQuery)
+-- APPROX_COUNT_DISTINCT(column) : approximate distinct count
+-- APPROX_QUANTILES(column, n)   : approximate quantiles
+-- APPROX_PERCENTILE(column, p)  : approximate percentile
+-- MEDIAN(column)            : median (Snowflake, Redshift, etc.)
+-- MODE(column)              : most frequent value (Snowflake, etc.)
+-- SKEWNESS(column) / KURTOSIS(column) : distribution shape (Snowflake, etc.)
+--
+-- ---------- Notes ----------
+-- * Aggregates ignore NULLs, except COUNT(*).
+-- * Use GROUP BY to compute an aggregate per group; HAVING to filter groups.
+-- * WHERE cannot contain aggregates; use HAVING instead.
+-- * DISTINCT can be used inside most aggregates, e.g. SUM(DISTINCT col).
