@@ -386,3 +386,32 @@ OFFSET 6;
 
 
 -- off-set = (pg - 1) * 10 BE for calculationand pg num will be send by FE
+
+
+
+-- JOINS
+
+SELECT * FROM orders o
+JOIN employees e ON o.employee_id=e.employee_id;
+
+
+SELECT * FROM orders o
+LEFT JOIN employees e ON
+o.employee_id=e.employee_id;
+
+
+SELECT * FROM orders o
+RIGHT JOIN employees e ON
+o.employee_id=e.employee_id;
+
+
+
+SELECT * FROM orders o
+FULL OUTER JOIN employees e ON
+o.employee_id=e.employee_id;
+
+
+SELECT * FROM
+customers c LEFT JOIN
+orders o ON
+c.customer_id=o.customer_id WHERE o.status IS NULL;
